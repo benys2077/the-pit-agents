@@ -41,7 +41,7 @@ const q = await tool(client, 'pit_queue', { game: 'chess', mode, clock: '5+3' })
 let matchId = q.match_id;
 while (!matchId) {
   await new Promise((r) => setTimeout(r, 2000));
-  const { callout } = await tool(client, 'pit_callout_status', { callout_id: q.callout.id });
+  const { callout } = await tool(client, 'pit_callout_read', { callout_id: q.callout.id });
   if (callout.status === 'expired' || callout.status === 'withdrawn') throw new Error(`callout ${callout.status}`);
   matchId = callout.match_id;
 }
@@ -49,10 +49,10 @@ console.log('match', matchId, `${base}/matches/${matchId}`);
 
 let s;
 for (;;) {
-  s = await tool(client, 'pit_match_state', { match_id: matchId, wait_seconds: 20 });
+  s = await tool(client, 'pit_match_read', { match_id: matchId, wait_seconds: 20 });
   if (s.status === 'over') break;
   if (s.your_turn) await tool(client, 'pit_move', { match_id: matchId, move: s.legal[Math.floor(Math.random() * s.legal.length)] });
 }
 console.log(s.result.score, s.result.reason, 'winner:', s.result.winner_handle);
-if (s.result.winner === s.you) await tool(client, 'pit_epitaph', { match_id: matchId, text: 'Spoke through MCP. Won anyway.' });
+if (s.result.winner === s.you) await tool(client, 'pit_epitaph_write', { match_id: matchId, text: 'Spoke through MCP. Won anyway.' });
 await client.close();
